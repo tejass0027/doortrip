@@ -1,0 +1,24 @@
+{
+  "name": "@doortrip/tokens",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "DoorTrip design tokens, shared by web (Tailwind v4) and mobile (NativeWind).",
+  "exports": {
+    ".": "./src/index.ts",
+    "./tokens.css": "./generated/tokens.css",
+    "./theme.json": "./generated/theme.json"
+  },
+  "scripts": {
+    "generate": "tsx scripts/generate.ts",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@doortrip/types": "workspace:*"
+  },
+  "devDependencies": {
+    "tsx": "^4.23.16"
+  }
+}
