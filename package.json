@@ -1,0 +1,34 @@
+{
+  "name": "doortrip",
+  "version": "0.0.0",
+  "private": true,
+  "description": "DoorTrip — Your whole trip, door to door.",
+  "packageManager": "pnpm@12.29.0",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "turbo run dev --filter=@doortrip/web",
+    "dev:mobile": "pnpm --filter @doortrip/mobile start",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "e2e": "pnpm --filter @doortrip/web build && pnpm --filter @doortrip/web e2e",
+    "screenshots": "pnpm --filter @doortrip/web screenshots",
+    "tokens": "pnpm --filter @doortrip/tokens generate",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^22.19.0",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.3",
+    "turbo": "^2.11.14",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.76.0",
+    "vitest": "^5.1.2"
+  }
+}

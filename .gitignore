@@ -1,0 +1,30 @@
+# dependencies
+node_modules/
+
+# builds and caches
+.next/
+.turbo/
+.expo/
+dist/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+expo-env.d.ts
+
+# env files: never commit keys (only .env.example is tracked)
+.env
+.env.*
+!.env.example
+
+# tests
+playwright-report/
+test-results/
+
+# editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# local tooling
+.claude/
