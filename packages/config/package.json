@@ -1,0 +1,15 @@
+{
+  "name": "@doortrip/config",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "City fare configs, buffer rules and feature limits. Data, not logic.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --passWithNoTests"
+  }
+}
