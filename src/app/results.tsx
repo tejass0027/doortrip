@@ -26,7 +26,7 @@ export default function ResultsScreen() {
     () => (from && to && date ? plan({ fromId: from.id, toId: to.id, date, leaveAfterMin: toMin(after) }) : []),
     [from, to, date, after],
   );
-  const [open, setOpen] = useState<Profile | null>('middle');
+  const [open, setOpen] = useState<Profile | null>(null);
 
   const goBack = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
