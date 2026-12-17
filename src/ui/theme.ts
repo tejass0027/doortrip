@@ -12,6 +12,7 @@ export const colors = {
   localSoft: '#E4EBFE',
   blue: '#1D4ED8',
   orange: '#C2410C',
+  purple: '#6D28D9',
   waitSoft: '#EEEBE3',
   waitStripe: '#CFCBC0',
 };
@@ -26,7 +27,8 @@ export const fonts = {
 };
 
 export const PROFILE_STYLE = {
-  premium: { tag: 'PREMIUM EXPRESS', badge: 'Fastest', color: colors.ink },
-  hybrid: { tag: 'SMART HYBRID', badge: 'Best balance', color: colors.blue },
-  budget: { tag: 'BUDGET BACKPACKER', badge: 'Cheapest', color: colors.orange },
+  fast: { tag: 'FAST', badge: 'Fastest', color: colors.ink },
+  cheap: { tag: 'CHEAP', badge: 'Lowest price', color: colors.orange },
+  middle: { tag: 'MIDDLE', badge: 'Best balance', color: colors.blue },
+  luxury: { tag: 'LUXURY', badge: 'Most comfortable', color: colors.purple },
 } as const;

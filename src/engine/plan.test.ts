@@ -61,36 +61,43 @@ describe('planJourneys', () => {
   });
 });
 
-describe('plan (the three picks)', () => {
+describe('plan (the four picks)', () => {
   const all = planJourneys(q);
   const picks = plan(q);
-  const [premium, hybrid, budget] = picks;
+  const [fast, cheap, middle, luxury] = picks;
 
-  it('returns premium, hybrid and budget, all different', () => {
-    expect(picks.map((p) => p.profile)).toEqual(['premium', 'hybrid', 'budget']);
-    expect(new Set(picks.map((p) => p.journey.id)).size).toBe(3);
+  it('returns fast, cheap, middle and luxury, all different', () => {
+    expect(picks.map((p) => p.profile)).toEqual(['fast', 'cheap', 'middle', 'luxury']);
+    expect(new Set(picks.map((p) => p.journey.id)).size).toBe(4);
   });
 
-  it('premium is the fastest and budget the cheapest overall', () => {
-    expect(premium.journey.totalMin).toBe(Math.min(...all.map((j) => j.totalMin)));
-    expect(budget.journey.totalCost).toBe(Math.min(...all.map((j) => j.totalCost)));
+  it('fast is the fastest and cheap the cheapest overall', () => {
+    expect(fast.journey.totalMin).toBe(Math.min(...all.map((j) => j.totalMin)));
+    expect(cheap.journey.totalCost).toBe(Math.min(...all.map((j) => j.totalCost)));
   });
 
-  it('hybrid sits between them on both time and cost', () => {
-    expect(hybrid.journey.totalMin).toBeGreaterThanOrEqual(premium.journey.totalMin);
-    expect(hybrid.journey.totalMin).toBeLessThanOrEqual(budget.journey.totalMin);
-    expect(hybrid.journey.totalCost).toBeLessThanOrEqual(premium.journey.totalCost);
-    expect(hybrid.journey.totalCost).toBeGreaterThanOrEqual(budget.journey.totalCost);
+  it('middle sits between them on both time and cost', () => {
+    expect(middle.journey.totalMin).toBeGreaterThanOrEqual(fast.journey.totalMin);
+    expect(middle.journey.totalMin).toBeLessThanOrEqual(cheap.journey.totalMin);
+    expect(middle.journey.totalCost).toBeLessThanOrEqual(fast.journey.totalCost);
+    expect(middle.journey.totalCost).toBeGreaterThanOrEqual(cheap.journey.totalCost);
   });
 
-  it('among equally fast options, premium arrives earliest', () => {
-    const fastest = all.filter((j) => j.totalMin === premium.journey.totalMin);
-    expect(premium.journey.arriveMin).toBe(Math.min(...fastest.map((j) => j.arriveMin)));
+  it('luxury flies with Premier cabs at both ends', () => {
+    expect(luxury.journey.mode).toBe('flight');
+    const cabs = luxury.journey.legs.filter((l) => l.kind === 'cab');
+    expect(cabs).toHaveLength(2);
+    for (const c of cabs) expect(c.title).toContain('Uber Premier');
+  });
+
+  it('among equally fast options, fast arrives earliest', () => {
+    const fastest = all.filter((j) => j.totalMin === fast.journey.totalMin);
+    expect(fast.journey.arriveMin).toBe(Math.min(...fastest.map((j) => j.arriveMin)));
   });
 
   it('only picks journeys no other journey beats on time, cost and arrival', () => {
     const front = paretoFront(all).map((j) => j.id);
-    for (const p of picks) expect(front).toContain(p.journey.id);
+    for (const p of picks.filter((x) => x.profile !== 'luxury')) expect(front).toContain(p.journey.id);
   });
 });
 

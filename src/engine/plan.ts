@@ -1,5 +1,5 @@
 // The door-to-door route engine: combine first mile + main journey + last mile,
-// inject realistic buffers, then pick Fastest / Balanced / Cheapest.
+// inject realistic buffers, then pick Fast / Cheap / Middle / Luxury.
 import { FLIGHTS, TRAINS, hubById } from './data';
 import { airlineLink, irctcLink } from './links';
 import { localOptions } from './local';
@@ -128,7 +128,15 @@ export function paretoFront(js: Journey[]): Journey[] {
   }));
 }
 
-/** Choose up to three distinct options: fastest, best balance, cheapest. */
+/** Premier cabs at both ends of a flight; a full-service airline if one fits, then the quickest. */
+function pickLuxury(all: Journey[], taken: Journey[]): Journey | undefined {
+  const fullService = (j: Journey) => (j.legs.some((l) => l.kind === 'flight' && l.title.startsWith('Air India AI ')) ? 0 : 1);
+  return all
+    .filter((j) => j.mode === 'flight' && j.id.endsWith('|cab_premium|cab_premium') && !taken.includes(j))
+    .sort((a, b) => fullService(a) - fullService(b) || a.totalMin - b.totalMin || a.arriveMin - b.arriveMin)[0];
+}
+
+/** Choose up to four distinct options: fast, cheap, middle, luxury. */
 export function pickOptions(all: Journey[]): Pick[] {
   const front = paretoFront(all);
   if (!front.length) return [];
@@ -146,13 +154,15 @@ export function pickOptions(all: Journey[]): Pick[] {
   // Time and cost weigh equally; arriving earlier is a smaller tie-breaker.
   const score = (j: Journey) =>
     norm(j.totalMin, tMin, tMax) + norm(j.totalCost, cMin, cMax) + 0.25 * norm(j.arriveMin, aMin, aMax);
-  const balanced = front
+  const middle = front
     .filter((j) => j !== fastest && j !== cheapest)
     .sort((a, b) => score(a) - score(b) || a.totalMin - b.totalMin)[0];
 
-  const picks: Pick[] = [{ profile: 'premium', journey: fastest }];
-  if (balanced) picks.push({ profile: 'hybrid', journey: balanced });
-  if (cheapest !== fastest) picks.push({ profile: 'budget', journey: cheapest });
+  const picks: Pick[] = [{ profile: 'fast', journey: fastest }];
+  if (cheapest !== fastest) picks.push({ profile: 'cheap', journey: cheapest });
+  if (middle) picks.push({ profile: 'middle', journey: middle });
+  const luxury = pickLuxury(all, picks.map((p) => p.journey));
+  if (luxury) picks.push({ profile: 'luxury', journey: luxury });
   return picks;
 }
 
