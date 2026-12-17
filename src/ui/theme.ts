@@ -20,6 +20,7 @@ const light = {
   blue: '#1D4ED8',
   orange: '#C2410C',
   purple: '#6D28D9',
+  teal: '#0F766E',
   waitSoft: '#EEEBE3',
   waitStripe: '#CFCBC0',
 };
@@ -44,6 +45,7 @@ const dark: Colors = {
   blue: '#8AB0FF',
   orange: '#FB923C',
   purple: '#B79CFF',
+  teal: '#2DD4BF',
   waitSoft: '#262931',
   waitStripe: '#454A57',
 };
@@ -60,6 +62,7 @@ export const fonts = {
 export const profileStyle = (c: Colors) => ({
   fast: { tag: 'ROCKET RUN', badge: 'Fast, no luxury', color: c.solid },
   cheap: { tag: 'POCKET SAVER', badge: 'Lowest price', color: c.orange },
+  ac: { tag: 'COOL SAVER', badge: 'AC train', color: c.teal },
   middle: { tag: 'SWEET SPOT', badge: 'Best balance', color: c.blue },
   luxury: { tag: 'ROYAL RIDE', badge: 'Fast + luxury', color: c.purple },
 });

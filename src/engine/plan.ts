@@ -135,7 +135,7 @@ function pickLuxury(all: Journey[]): Journey | undefined {
     .sort((a, b) => a.totalMin - b.totalMin || a.arriveMin - b.arriveMin || a.totalCost - b.totalCost)[0];
 }
 
-/** Choose up to four options: fast, fast with luxury, cheap, middle. Only luxury uses Premier cabs. */
+/** Choose up to four options: fast, fast with luxury, cheap, AC train, middle. Only luxury uses Premier cabs. */
 export function pickOptions(all: Journey[]): Pick[] {
   const front = paretoFront(all.filter((j) => !j.id.includes('|cab_premium')));
   if (!front.length) return [];
@@ -161,6 +161,11 @@ export function pickOptions(all: Journey[]): Pick[] {
   const luxury = pickLuxury(all);
   if (luxury) picks.push({ profile: 'luxury', journey: luxury });
   if (cheapest !== fastest) picks.push({ profile: 'cheap', journey: cheapest });
+  // The step up from cheapest: the cheapest AC 3-tier train trip without Premier cabs.
+  const ac = all
+    .filter((j) => j.id.split('|')[0].endsWith('_3A') && !j.id.includes('|cab_premium'))
+    .sort((a, b) => a.totalCost - b.totalCost || a.totalMin - b.totalMin)[0];
+  if (ac) picks.push({ profile: 'ac', journey: ac });
   if (middle) picks.push({ profile: 'middle', journey: middle });
   return picks;
 }
