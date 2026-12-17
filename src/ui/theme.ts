@@ -63,6 +63,7 @@ export const profileStyle = (c: Colors) => ({
   fast: { tag: 'ROCKET RUN', badge: 'Fast, no luxury', color: c.solid },
   cheap: { tag: 'POCKET SAVER', badge: 'Lowest price', color: c.orange },
   saver: { tag: 'SMART SAVER', badge: 'Cheaper flight', color: c.teal },
+  bus: { tag: 'NIGHT RIDER', badge: 'Intercity bus', color: c.teal },
   middle: { tag: 'SWEET SPOT', badge: 'Best balance', color: c.blue },
   luxury: { tag: 'ROYAL RIDE', badge: 'Fast + luxury', color: c.purple },
 });

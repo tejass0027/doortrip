@@ -46,7 +46,7 @@ export default function SearchScreen() {
               </Pressable>
             </View>
             <Text style={s.h1} accessibilityRole="header">Plan the whole trip, door to door.</Text>
-            <Text style={s.sub}>The ride to the airport or station, the flight or train, and the ride at the other end, with the real total time and cost.</Text>
+            <Text style={s.sub}>The ride to the airport, station or bus stop, the flight, train or bus, and the ride at the other end, with the real total time and cost.</Text>
           </View>
         </View>
 

@@ -77,7 +77,7 @@ export function OptionCard({ pick, open, onToggle, destName }: {
           {j.legs.map((l, i) => <LegRow key={i} leg={l} />)}
           <ArriveRow time={clock(j.arriveMin)} destName={destName} />
           <View style={s.totalBox}>
-            <Text style={s.totalNote}>Includes {bufferText} of {j.mode === 'flight' ? 'airport' : 'station'} waiting time</Text>
+            <Text style={s.totalNote}>Includes {bufferText} of {{ flight: 'airport', train: 'station', bus: 'bus stop' }[j.mode]} waiting time</Text>
             <Text style={s.totalCost}>{inr(j.totalCost)}</Text>
           </View>
         </View>

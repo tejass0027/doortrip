@@ -1,7 +1,7 @@
 // The door-to-door route engine: combine first mile + main journey + last mile,
 // inject realistic buffers, then pick Fast / Cheap / Middle / Luxury.
-import { FLIGHTS, TRAINS, hubById } from './data';
-import { airlineLink, irctcLink } from './links';
+import { COACHES, FLIGHTS, TRAINS, hubById } from './data';
+import { airlineLink, irctcLink, redbusLink } from './links';
 import { localOptions } from './local';
 import { placeById } from './pins';
 import type { Hub, Journey, Leg, LegTemplate, Pick, PlanQuery, TrainClass } from './types';
@@ -11,6 +11,7 @@ export const BUFFERS = {
   flightAfter: 30, // deboarding and baggage claim
   trainBefore: 45, // boarding
   trainAfter: 0,
+  busBefore: 20, // reaching the boarding point
 } as const;
 
 const CLASS_LABEL: Record<TrainClass, string> = { SL: 'Sleeper', '3A': 'AC 3-tier', '2A': 'AC 2-tier' };
@@ -24,7 +25,7 @@ const dur = (min: number) => `${Math.floor(min / 60)}h ${String(min % 60).padSta
 
 interface MainService {
   id: string;
-  mode: 'flight' | 'train';
+  mode: 'flight' | 'train' | 'bus';
   from: Hub;
   to: Hub;
   depMin: number;
@@ -68,6 +69,21 @@ function mainServices(fromCity: string, toCity: string): MainService[] {
         after: BUFFERS.trainAfter ? { title: 'Leaving the station', detail: `${BUFFERS.trainAfter} min buffer`, min: BUFFERS.trainAfter } : undefined,
       });
     }
+  }
+  for (const c of COACHES) {
+    const from = hubById(c.from);
+    const to = hubById(c.to);
+    if (!from || !to || from.city !== fromCity || to.city !== toCity) continue;
+    out.push({
+      id: c.id, mode: 'bus', from, to, depMin: toMin(c.dep),
+      leg: {
+        kind: 'bus', isMain: true,
+        title: `${c.operator} · ${c.type}`,
+        detail: `${from.short} to ${to.short} · ${dur(c.durationMin)}`,
+        durationMin: c.durationMin, cost: c.fare, book: redbusLink(),
+      },
+      before: { title: 'Boarding buffer', detail: `${BUFFERS.busBefore} min before departure`, min: BUFFERS.busBefore },
+    });
   }
   return out;
 }
@@ -135,7 +151,7 @@ function pickLuxury(all: Journey[]): Journey | undefined {
     .sort((a, b) => a.totalMin - b.totalMin || a.arriveMin - b.arriveMin || a.totalCost - b.totalCost)[0];
 }
 
-/** Choose up to four options: fast, fast with luxury, cheap, saver, middle. Only luxury uses Premier cabs. */
+/** Choose up to four options: fast, fast with luxury, cheap, bus, saver, middle. Only luxury uses Premier cabs. */
 export function pickOptions(all: Journey[]): Pick[] {
   const front = paretoFront(all.filter((j) => !j.id.includes('|cab_premium')));
   if (!front.length) return [];
@@ -154,13 +170,18 @@ export function pickOptions(all: Journey[]): Pick[] {
   const score = (j: Journey) =>
     norm(j.totalMin, tMin, tMax) + norm(j.totalCost, cMin, cMax) + 0.25 * norm(j.arriveMin, aMin, aMax);
   const middle = front
-    .filter((j) => j !== fastest && j !== cheapest)
+    .filter((j) => j !== fastest && j !== cheapest && j.mode !== 'bus')
     .sort((a, b) => score(a) - score(b) || a.totalMin - b.totalMin)[0];
 
   const picks: Pick[] = [{ profile: 'fast', journey: fastest }];
   const luxury = pickLuxury(all);
   if (luxury) picks.push({ profile: 'luxury', journey: luxury });
   if (cheapest !== fastest) picks.push({ profile: 'cheap', journey: cheapest });
+  // Intercity bus: the cheapest one without Premier cabs.
+  const bus = all
+    .filter((j) => j.mode === 'bus' && !j.id.includes('|cab_premium'))
+    .sort((a, b) => a.totalCost - b.totalCost || a.totalMin - b.totalMin)[0];
+  if (bus && bus !== fastest && bus !== cheapest) picks.push({ profile: 'bus', journey: bus });
   // Cheaper than the middle one and still quick: the fastest flight trip that costs less.
   const saver = middle && all
     .filter((j) => j.mode === 'flight' && !j.id.includes('|cab_premium') && j.totalCost < middle.totalCost && !picks.some((p) => p.journey === j))

@@ -1,7 +1,7 @@
 // SAMPLE DATA ONLY. Fares, timings, flight and train numbers are made up to look
 // realistic; replace with live sources before launch. Adding a city means adding
 // rows here; the engine has no city-specific code.
-import type { City, CityId, Flight, Hub, Place, Train } from './types';
+import type { City, CityId, Coach, Flight, Hub, Place, Train } from './types';
 
 export const CITIES: Record<CityId, City> = {
   BLR: {
@@ -30,6 +30,8 @@ export const HUBS: Hub[] = [
   { id: 'BLR_AIR', name: 'Bengaluru Airport', short: 'Bengaluru Airport', code: 'BLR', kind: 'airport', city: 'BLR', lat: 13.1986, lng: 77.7066, airportFee: 120 },
   { id: 'SBC', name: 'KSR Bengaluru station', short: 'KSR Bengaluru', code: 'SBC', kind: 'station', city: 'BLR', lat: 12.9781, lng: 77.5697 },
   { id: 'YPR', name: 'Yesvantpur station', short: 'Yesvantpur', code: 'YPR', kind: 'station', city: 'BLR', lat: 13.0237, lng: 77.5503 },
+  { id: 'BLR_BUS', name: 'Majestic bus stand', short: 'Majestic', code: 'MAJ', kind: 'busStand', city: 'BLR', lat: 12.9772, lng: 77.5724 },
+  { id: 'BOM_BUS', name: 'Borivali bus stop', short: 'Borivali', code: 'BVI', kind: 'busStand', city: 'BOM', lat: 19.229, lng: 72.857 },
   { id: 'BOM_AIR', name: 'Mumbai Airport', short: 'Mumbai Airport', code: 'BOM', kind: 'airport', city: 'BOM', lat: 19.095, lng: 72.865 },
   { id: 'CSMT', name: 'CSMT station', short: 'CSMT', code: 'CSMT', kind: 'station', city: 'BOM', lat: 18.9398, lng: 72.8355 },
   { id: 'LTT', name: 'Lokmanya Tilak Terminus', short: 'LTT', code: 'LTT', kind: 'station', city: 'BOM', lat: 19.069, lng: 72.89 },
@@ -95,6 +97,15 @@ export const TRAINS: Train[] = [
   { number: '11014', name: 'Coimbatore–LTT Express', from: 'YPR', to: 'LTT', dep: '22:50', durationMin: 1480, fares: { SL: 605, '3A': 1610, '2A': 2300 } },
   { number: '11301', name: 'Udyan Express', from: 'CSMT', to: 'SBC', dep: '08:05', durationMin: 1350, fares: { SL: 590, '3A': 1560, '2A': 2245 } },
   { number: '11013', name: 'LTT–Coimbatore Express', from: 'LTT', to: 'YPR', dep: '08:35', durationMin: 1365, fares: { SL: 605, '3A': 1610, '2A': 2300 } },
+];
+
+export const COACHES: Coach[] = [
+  { id: 'BUS1', operator: 'VRL Travels', type: 'AC sleeper', from: 'BLR_BUS', to: 'BOM_BUS', dep: '15:00', durationMin: 1080, fare: 1650 },
+  { id: 'BUS2', operator: 'KSRTC', type: 'AC sleeper', from: 'BLR_BUS', to: 'BOM_BUS', dep: '18:30', durationMin: 1110, fare: 1480 },
+  { id: 'BUS3', operator: 'SRS Travels', type: 'Non-AC sleeper', from: 'BLR_BUS', to: 'BOM_BUS', dep: '20:00', durationMin: 1140, fare: 1100 },
+  { id: 'BUS4', operator: 'VRL Travels', type: 'AC sleeper', from: 'BOM_BUS', to: 'BLR_BUS', dep: '14:30', durationMin: 1080, fare: 1650 },
+  { id: 'BUS5', operator: 'KSRTC', type: 'AC sleeper', from: 'BOM_BUS', to: 'BLR_BUS', dep: '17:30', durationMin: 1110, fare: 1480 },
+  { id: 'BUS6', operator: 'SRS Travels', type: 'Non-AC sleeper', from: 'BOM_BUS', to: 'BLR_BUS', dep: '19:30', durationMin: 1140, fare: 1100 },
 ];
 
 export const AIRLINE_SITES: Record<string, string> = {

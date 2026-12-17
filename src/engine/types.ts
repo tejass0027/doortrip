@@ -27,7 +27,7 @@ export interface Hub extends LatLng {
   name: string;
   short: string;
   code: string;
-  kind: 'airport' | 'station';
+  kind: 'airport' | 'station' | 'busStand';
   city: CityId;
   /** Extra charge a cab pays to reach this hub (toll or entry fee). */
   airportFee?: number;
@@ -60,6 +60,18 @@ export interface Flight {
   durationMin: number;
   fare: number;
   terminal: string;
+}
+
+/** A long-distance bus between two cities. */
+export interface Coach {
+  id: string;
+  operator: string;
+  type: string;
+  from: string;
+  to: string;
+  dep: string;
+  durationMin: number;
+  fare: number;
 }
 
 export type TrainClass = 'SL' | '3A' | '2A';
@@ -107,7 +119,7 @@ export interface LocalOption {
 
 export interface Journey {
   id: string;
-  mode: 'flight' | 'train';
+  mode: 'flight' | 'train' | 'bus';
   legs: Leg[];
   leaveMin: number;
   arriveMin: number;
@@ -124,7 +136,7 @@ export interface PlanQuery {
   leaveAfterMin: number;
 }
 
-export type Profile = 'fast' | 'cheap' | 'saver' | 'middle' | 'luxury';
+export type Profile = 'fast' | 'cheap' | 'bus' | 'saver' | 'middle' | 'luxury';
 
 export interface Pick {
   profile: Profile;

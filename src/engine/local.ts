@@ -50,7 +50,7 @@ const TRANSIT: Record<AccessKind, TransitSpec> = {
 };
 
 function transitKind(place: Place, hub: Hub): AccessKind {
-  if (hub.kind === 'station') return place.city === 'BOM' ? 'local' : 'metro';
+  if (hub.kind !== 'airport') return place.city === 'BOM' ? 'local' : 'metro';
   return place.city === 'BLR' ? 'airportBus' : 'metro';
 }
 

@@ -34,6 +34,8 @@ export const airlineLink = (carrier: string): BookLink => ({
 
 export const irctcLink = (): BookLink => ({ provider: 'IRCTC', url: 'https://www.irctc.co.in/nget/train-search' });
 
+export const redbusLink = (): BookLink => ({ provider: 'redBus', url: 'https://www.redbus.in' });
+
 export const utsLink = (): BookLink => ({ provider: 'UTS app', url: 'https://www.utsonmobile.indianrail.gov.in' });
 
 /** Ola web link with pickup and drop-off filled in. Ola's docs also require a
