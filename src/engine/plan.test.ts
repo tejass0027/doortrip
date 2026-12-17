@@ -63,16 +63,17 @@ describe('planJourneys', () => {
 
 describe('plan (the four picks)', () => {
   const all = planJourneys(q);
+  const plain = all.filter((j) => !j.id.includes('|cab_premium'));
   const picks = plan(q);
-  const [fast, cheap, middle, luxury] = picks;
+  const [fast, luxury, cheap, middle] = picks;
 
-  it('returns fast, cheap, middle and luxury, all different', () => {
-    expect(picks.map((p) => p.profile)).toEqual(['fast', 'cheap', 'middle', 'luxury']);
+  it('returns fast, luxury, cheap and middle, all different', () => {
+    expect(picks.map((p) => p.profile)).toEqual(['fast', 'luxury', 'cheap', 'middle']);
     expect(new Set(picks.map((p) => p.journey.id)).size).toBe(4);
   });
 
-  it('fast is the fastest and cheap the cheapest overall', () => {
-    expect(fast.journey.totalMin).toBe(Math.min(...all.map((j) => j.totalMin)));
+  it('fast is the fastest without Premier cabs and cheap the cheapest overall', () => {
+    expect(fast.journey.totalMin).toBe(Math.min(...plain.map((j) => j.totalMin)));
     expect(cheap.journey.totalCost).toBe(Math.min(...all.map((j) => j.totalCost)));
   });
 
@@ -83,7 +84,8 @@ describe('plan (the four picks)', () => {
     expect(middle.journey.totalCost).toBeGreaterThanOrEqual(cheap.journey.totalCost);
   });
 
-  it('luxury flies with Premier cabs at both ends', () => {
+  it('luxury is at least as fast, with Premier cabs at both ends', () => {
+    expect(luxury.journey.totalMin).toBeLessThanOrEqual(fast.journey.totalMin);
     expect(luxury.journey.mode).toBe('flight');
     const cabs = luxury.journey.legs.filter((l) => l.kind === 'cab');
     expect(cabs).toHaveLength(2);
@@ -91,7 +93,7 @@ describe('plan (the four picks)', () => {
   });
 
   it('among equally fast options, fast arrives earliest', () => {
-    const fastest = all.filter((j) => j.totalMin === fast.journey.totalMin);
+    const fastest = plain.filter((j) => j.totalMin === fast.journey.totalMin);
     expect(fast.journey.arriveMin).toBe(Math.min(...fastest.map((j) => j.arriveMin)));
   });
 

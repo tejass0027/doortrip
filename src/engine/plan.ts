@@ -128,17 +128,16 @@ export function paretoFront(js: Journey[]): Journey[] {
   }));
 }
 
-/** Premier cabs at both ends of a flight; a full-service airline if one fits, then the quickest. */
-function pickLuxury(all: Journey[], taken: Journey[]): Journey | undefined {
-  const fullService = (j: Journey) => (j.legs.some((l) => l.kind === 'flight' && l.title.startsWith('Air India AI ')) ? 0 : 1);
+/** Fast with luxury: the quickest flight trip with Premier cabs at both ends. */
+function pickLuxury(all: Journey[]): Journey | undefined {
   return all
-    .filter((j) => j.mode === 'flight' && j.id.endsWith('|cab_premium|cab_premium') && !taken.includes(j))
-    .sort((a, b) => fullService(a) - fullService(b) || a.totalMin - b.totalMin || a.arriveMin - b.arriveMin)[0];
+    .filter((j) => j.mode === 'flight' && j.id.endsWith('|cab_premium|cab_premium'))
+    .sort((a, b) => a.totalMin - b.totalMin || a.arriveMin - b.arriveMin || a.totalCost - b.totalCost)[0];
 }
 
-/** Choose up to four distinct options: fast, cheap, middle, luxury. */
+/** Choose up to four options: fast, fast with luxury, cheap, middle. Only luxury uses Premier cabs. */
 export function pickOptions(all: Journey[]): Pick[] {
-  const front = paretoFront(all);
+  const front = paretoFront(all.filter((j) => !j.id.includes('|cab_premium')));
   if (!front.length) return [];
 
   const fastest = [...front].sort((a, b) => a.totalMin - b.totalMin || a.arriveMin - b.arriveMin || a.totalCost - b.totalCost)[0];
@@ -159,10 +158,10 @@ export function pickOptions(all: Journey[]): Pick[] {
     .sort((a, b) => score(a) - score(b) || a.totalMin - b.totalMin)[0];
 
   const picks: Pick[] = [{ profile: 'fast', journey: fastest }];
+  const luxury = pickLuxury(all);
+  if (luxury) picks.push({ profile: 'luxury', journey: luxury });
   if (cheapest !== fastest) picks.push({ profile: 'cheap', journey: cheapest });
   if (middle) picks.push({ profile: 'middle', journey: middle });
-  const luxury = pickLuxury(all, picks.map((p) => p.journey));
-  if (luxury) picks.push({ profile: 'luxury', journey: luxury });
   return picks;
 }
 
