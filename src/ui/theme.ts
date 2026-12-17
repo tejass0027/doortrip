@@ -27,8 +27,8 @@ export const fonts = {
 };
 
 export const PROFILE_STYLE = {
-  fast: { tag: 'FAST', badge: 'Fastest', color: colors.ink },
-  cheap: { tag: 'CHEAP', badge: 'Lowest price', color: colors.orange },
-  middle: { tag: 'MIDDLE', badge: 'Best balance', color: colors.blue },
-  luxury: { tag: 'LUXURY', badge: 'Most comfortable', color: colors.purple },
+  fast: { tag: 'ROCKET RUN', badge: 'Fastest', color: colors.ink },
+  cheap: { tag: 'POCKET SAVER', badge: 'Lowest price', color: colors.orange },
+  middle: { tag: 'SWEET SPOT', badge: 'Best balance', color: colors.blue },
+  luxury: { tag: 'ROYAL RIDE', badge: 'Most comfortable', color: colors.purple },
 } as const;
