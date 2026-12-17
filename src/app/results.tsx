@@ -110,7 +110,7 @@ export default function ResultsScreen() {
             </View>
           )}
           <Text style={s.foot}>
-            Prices and timings are estimates from sample data. You book each leg on the provider's own site or app; DoorTrip doesn't take payments.
+            Prices and timings are estimates from sample data. You book each leg on the provider&apos;s own site or app; DoorTrip doesn&apos;t take payments.
           </Text>
         </View>
       </ScrollView>

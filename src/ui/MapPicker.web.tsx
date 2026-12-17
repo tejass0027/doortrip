@@ -36,6 +36,8 @@ function PickerBody({ title, selectedId, onPick, onClose }: Props) {
   const { colors, s, dark } = useThemed(makeStyles);
   const start = placeById(selectedId);
   const startPoint = start ?? CITY_CENTERS.BLR;
+  // Where the map opens; kept so the map is only built once.
+  const [origin] = useState(startPoint);
   const [point, setPoint] = useState<LatLng>({ lat: startPoint.lat, lng: startPoint.lng });
   const [name, setName] = useState(start?.name ?? '');
   const [query, setQuery] = useState('');
@@ -47,7 +49,7 @@ function PickerBody({ title, selectedId, onPick, onClose }: Props) {
   const known = useRef<string | null>(start?.name ?? null);
 
   useEffect(() => {
-    const m = L.map(holder.current!, { zoomControl: false }).setView([startPoint.lat, startPoint.lng], 15);
+    const m = L.map(holder.current!, { zoomControl: false }).setView([origin.lat, origin.lng], 15);
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
       attribution: '&copy; OpenStreetMap contributors',
@@ -88,7 +90,7 @@ function PickerBody({ title, selectedId, onPick, onClose }: Props) {
       request++;
       m.remove();
     };
-  }, []);
+  }, [origin]);
 
   const goTo = (to: LatLng, label: string | null) => {
     setResults([]);

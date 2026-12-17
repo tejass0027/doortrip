@@ -1,4 +1,4 @@
-import { createContext, createElement, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, createElement, useContext, useMemo, useState, type ReactNode } from 'react';
 import { Platform, useColorScheme } from 'react-native';
 
 const light = {
@@ -75,12 +75,10 @@ const canStore = () => Platform.OS === 'web' && typeof localStorage !== 'undefin
 /** Follows the device setting until the person picks one. The web remembers the pick. */
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const system = useColorScheme();
-  const [choice, setChoice] = useState<'light' | 'dark' | null>(null);
-
-  useEffect(() => {
+  const [choice, setChoice] = useState<'light' | 'dark' | null>(() => {
     const saved = canStore() ? localStorage.getItem(KEY) : null;
-    if (saved === 'light' || saved === 'dark') setChoice(saved);
-  }, []);
+    return saved === 'light' || saved === 'dark' ? saved : null;
+  });
 
   const isDark = (choice ?? system) === 'dark';
   const value = useMemo(() => ({

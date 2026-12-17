@@ -108,7 +108,7 @@ export default function SearchScreen() {
         </View>
 
         <Text style={[s.wrap, s.foot]}>
-          Sample data for Bengaluru and Mumbai. You book each leg on the provider's own site or app; DoorTrip doesn't take payments.
+          Sample data for Bengaluru and Mumbai. You book each leg on the provider&apos;s own site or app; DoorTrip doesn&apos;t take payments.
         </Text>
       </ScrollView>
 
