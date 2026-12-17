@@ -184,7 +184,7 @@ const makeStyles = (c: Colors) => StyleSheet.create({
   costRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, marginTop: 6 },
   legCost: { fontFamily: fonts.bold, fontSize: 14, color: c.ink },
   costNote: { fontFamily: fonts.medium, fontSize: 12, color: c.muted },
-  bookRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  bookRow: { flexDirection: 'row', flexWrap: 'wrap', flexShrink: 1, gap: 8 },
   book: { height: 40, paddingHorizontal: 14, borderRadius: 20, borderWidth: 1.5, borderColor: c.ink, flexDirection: 'row', alignItems: 'center', gap: 6 },
   bookActive: { backgroundColor: c.solid },
   bookText: { fontFamily: fonts.semibold, fontSize: 13, color: c.ink },
