@@ -4,7 +4,7 @@ import type { BookLink, Leg, Pick } from '@/engine/types';
 import { Icon, iconForLeg } from './Icon';
 import { SegmentBar } from './SegmentBar';
 import { clock, duration, inr } from './format';
-import { PROFILE_STYLE, colors, fonts } from './theme';
+import { fonts, useThemed, type Colors, profileStyle } from './theme';
 
 function openBooking(url: string) {
   if (Platform.OS === 'web') window.open(url, '_blank', 'noopener');
@@ -17,8 +17,9 @@ export function OptionCard({ pick, open, onToggle, destName }: {
   onToggle: () => void;
   destName: string;
 }) {
+  const { colors, s } = useThemed(makeStyles);
   const { journey: j } = pick;
-  const style = PROFILE_STYLE[pick.profile];
+  const style = profileStyle(colors)[pick.profile];
   // Mode icons for the summary row: vehicles only (no waits or short walks), repeats merged.
   const modes = j.legs
     .filter((l) => l.kind !== 'buffer' && l.kind !== 'walk')
@@ -86,9 +87,10 @@ export function OptionCard({ pick, open, onToggle, destName }: {
 }
 
 function LegRow({ leg }: { leg: Leg }) {
+  const { colors, s } = useThemed(makeStyles);
   const wait = leg.kind === 'buffer';
-  const iconBg = wait ? colors.waitSoft : leg.isMain ? colors.ink : colors.localSoft;
-  const iconFg = wait ? colors.muted : leg.isMain ? '#FFFFFF' : colors.blue;
+  const iconBg = wait ? colors.waitSoft : leg.isMain ? colors.solid : colors.localSoft;
+  const iconFg = wait ? colors.muted : leg.isMain ? colors.onSolid : colors.blue;
   return (
     <View style={s.legRow}>
       <Text style={[s.legTime, wait && { color: colors.muted }]}>{clock(leg.startMin)}</Text>
@@ -123,6 +125,7 @@ function LegRow({ leg }: { leg: Leg }) {
 }
 
 function BookButton({ link }: { link: BookLink }) {
+  const { colors, s } = useThemed(makeStyles);
   return (
     <Pressable
       onPress={() => openBooking(link.url)}
@@ -132,8 +135,8 @@ function BookButton({ link }: { link: BookLink }) {
     >
       {({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => (
         <>
-          <Text style={[s.bookText, (pressed || hovered) && { color: '#FFFFFF' }]}>Book on {link.provider}</Text>
-          <Icon name="external" size={13} color={pressed || hovered ? '#FFFFFF' : colors.ink} strokeWidth={2.2} />
+          <Text style={[s.bookText, (pressed || hovered) && { color: colors.onSolid }]}>Book on {link.provider}</Text>
+          <Icon name="external" size={13} color={pressed || hovered ? colors.onSolid : colors.ink} strokeWidth={2.2} />
         </>
       )}
     </Pressable>
@@ -141,11 +144,12 @@ function BookButton({ link }: { link: BookLink }) {
 }
 
 function ArriveRow({ time, destName }: { time: string; destName: string }) {
+  const { colors, s } = useThemed(makeStyles);
   return (
     <View style={s.legRow}>
       <Text style={s.legTime}>{time}</Text>
       <View style={s.rail}>
-        <View style={[s.dot, { backgroundColor: colors.ink }]}><Icon name="pin" size={16} color="#FFFFFF" /></View>
+        <View style={[s.dot, { backgroundColor: colors.solid }]}><Icon name="pin" size={16} color={colors.onSolid} /></View>
       </View>
       <View style={s.legBody}>
         <Text style={s.legTitle}>Arrive {destName}</Text>
@@ -155,37 +159,37 @@ function ArriveRow({ time, destName }: { time: string; destName: string }) {
   );
 }
 
-const s = StyleSheet.create({
-  card: { backgroundColor: colors.card, borderRadius: 18, borderWidth: 1, borderColor: colors.line, overflow: 'hidden' },
+const makeStyles = (c: Colors) => StyleSheet.create({
+  card: { backgroundColor: c.card, borderRadius: 18, borderWidth: 1, borderColor: c.line, overflow: 'hidden' },
   summary: { padding: 16, gap: 12 },
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   tag: { paddingHorizontal: 9, paddingVertical: 5, borderRadius: 6 },
-  tagText: { fontFamily: fonts.bold, fontSize: 11, letterSpacing: 0.8, color: '#FFFFFF' },
+  tagText: { fontFamily: fonts.bold, fontSize: 11, letterSpacing: 0.8, color: c.onSolid },
   badge: { fontFamily: fonts.semibold, fontSize: 12.5 },
-  big: { fontFamily: fonts.display, fontSize: 30, lineHeight: 32, color: colors.ink },
-  caption: { fontFamily: fonts.regular, fontSize: 12.5, color: colors.muted, marginTop: 2 },
-  times: { fontFamily: fonts.regular, fontSize: 13, color: colors.ink },
-  mutedText: { color: colors.muted },
+  big: { fontFamily: fonts.display, fontSize: 30, lineHeight: 32, color: c.ink },
+  caption: { fontFamily: fonts.regular, fontSize: 12.5, color: c.muted, marginTop: 2 },
+  times: { fontFamily: fonts.regular, fontSize: 13, color: c.ink },
+  mutedText: { color: c.muted },
   strong: { fontFamily: fonts.bold },
   modes: { flexDirection: 'row', alignItems: 'center', gap: 3 },
-  timeline: { borderTopWidth: 1, borderTopColor: colors.line, paddingHorizontal: 16, paddingTop: 16, paddingBottom: 18 },
+  timeline: { borderTopWidth: 1, borderTopColor: c.line, paddingHorizontal: 16, paddingTop: 16, paddingBottom: 18 },
   legRow: { flexDirection: 'row', gap: 10 },
-  legTime: { width: 54, fontFamily: fonts.semibold, fontSize: 13, color: colors.ink, paddingTop: 7, fontVariant: ['tabular-nums'] },
+  legTime: { width: 54, fontFamily: fonts.semibold, fontSize: 13, color: c.ink, paddingTop: 7, fontVariant: ['tabular-nums'] },
   rail: { width: 32, alignItems: 'center' },
   dot: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
-  railLine: { flex: 1, width: 2, minHeight: 12, backgroundColor: colors.line },
+  railLine: { flex: 1, width: 2, minHeight: 12, backgroundColor: c.line },
   legBody: { flex: 1, minWidth: 0, paddingTop: 6, paddingBottom: 18, gap: 3 },
-  legTitle: { fontFamily: fonts.semibold, fontSize: 14, lineHeight: 19, color: colors.ink },
-  legDetail: { fontFamily: fonts.regular, fontSize: 12.5, lineHeight: 17, color: colors.muted },
+  legTitle: { fontFamily: fonts.semibold, fontSize: 14, lineHeight: 19, color: c.ink },
+  legDetail: { fontFamily: fonts.regular, fontSize: 12.5, lineHeight: 17, color: c.muted },
   costRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, marginTop: 6 },
-  legCost: { fontFamily: fonts.bold, fontSize: 14, color: colors.ink },
-  costNote: { fontFamily: fonts.medium, fontSize: 12, color: colors.muted },
+  legCost: { fontFamily: fonts.bold, fontSize: 14, color: c.ink },
+  costNote: { fontFamily: fonts.medium, fontSize: 12, color: c.muted },
   bookRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  book: { height: 40, paddingHorizontal: 14, borderRadius: 20, borderWidth: 1.5, borderColor: colors.ink, flexDirection: 'row', alignItems: 'center', gap: 6 },
-  bookActive: { backgroundColor: colors.ink },
-  bookText: { fontFamily: fonts.semibold, fontSize: 13, color: colors.ink },
-  payNote: { fontFamily: fonts.regular, fontSize: 12, color: colors.muted },
-  totalBox: { marginTop: 2, backgroundColor: colors.ground, borderRadius: 12, paddingVertical: 12, paddingHorizontal: 14, flexDirection: 'row', justifyContent: 'space-between', gap: 10 },
-  totalNote: { flex: 1, fontFamily: fonts.regular, fontSize: 13, color: colors.inkSoft },
-  totalCost: { fontFamily: fonts.bold, fontSize: 13, color: colors.ink },
+  book: { height: 40, paddingHorizontal: 14, borderRadius: 20, borderWidth: 1.5, borderColor: c.ink, flexDirection: 'row', alignItems: 'center', gap: 6 },
+  bookActive: { backgroundColor: c.solid },
+  bookText: { fontFamily: fonts.semibold, fontSize: 13, color: c.ink },
+  payNote: { fontFamily: fonts.regular, fontSize: 12, color: c.muted },
+  totalBox: { marginTop: 2, backgroundColor: c.ground, borderRadius: 12, paddingVertical: 12, paddingHorizontal: 14, flexDirection: 'row', justifyContent: 'space-between', gap: 10 },
+  totalNote: { flex: 1, fontFamily: fonts.regular, fontSize: 13, color: c.inkSoft },
+  totalCost: { fontFamily: fonts.bold, fontSize: 13, color: c.ink },
 });

@@ -8,11 +8,12 @@ import { placeById } from '@/engine/pins';
 import { Icon } from '@/ui/Icon';
 import { MapPicker } from '@/ui/MapPicker';
 import { ampm, isoDate, shortDay, shortMonth } from '@/ui/format';
-import { colors, fonts } from '@/ui/theme';
+import { fonts, useThemed, type Colors } from '@/ui/theme';
 
 const TIMES = ['05:00', '06:00', '09:00', '12:00', '15:00', '18:00'];
 
 export default function SearchScreen() {
+  const { colors, s, dark, toggle } = useThemed(makeStyles);
   const insets = useSafeAreaInsets();
   const [fromId, setFromId] = useState('koramangala');
   const [toId, setToId] = useState('andheri_w');
@@ -37,7 +38,13 @@ export default function SearchScreen() {
       <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 32 }}>
         <View style={[s.header, { paddingTop: insets.top + 20 }]}>
           <View style={s.wrap}>
-            <Text style={s.brand}>DoorTrip</Text>
+            <View style={s.topRow}>
+              <Text style={s.brand}>DoorTrip</Text>
+              <Pressable onPress={toggle} style={s.themeBtn} accessibilityRole="button"
+                accessibilityLabel={`Switch to ${dark ? 'light' : 'dark'} mode`}>
+                <Text style={s.themeText}>{dark ? 'Light mode' : 'Dark mode'}</Text>
+              </Pressable>
+            </View>
             <Text style={s.h1} accessibilityRole="header">Plan the whole trip, door to door.</Text>
             <Text style={s.sub}>The ride to the airport or station, the flight or train, and the ride at the other end, with the real total time and cost.</Text>
           </View>
@@ -95,7 +102,7 @@ export default function SearchScreen() {
           <Pressable onPress={search} disabled={sameCity} accessibilityRole="button"
             style={({ pressed }) => [s.cta, sameCity && { opacity: 0.4 }, pressed && { opacity: 0.85 }]}>
             <Text style={s.ctaText}>Find door-to-door options</Text>
-            <Icon name="arrowRight" size={18} color="#FFFFFF" strokeWidth={2.2} />
+            <Icon name="arrowRight" size={18} color={colors.onSolid} strokeWidth={2.2} />
           </Pressable>
         </View>
         </View>
@@ -117,6 +124,7 @@ export default function SearchScreen() {
 }
 
 function Field({ label, value, city, onPress }: { label: string; value: string; city: string; onPress: () => void }) {
+  const { s } = useThemed(makeStyles);
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={`${label}: ${value}, ${city}`} style={s.field}>
       <Text style={s.fieldLabel}>{label}</Text>
@@ -126,31 +134,34 @@ function Field({ label, value, city, onPress }: { label: string; value: string; 
   );
 }
 
-const s = StyleSheet.create({
+const makeStyles = (c: Colors) => StyleSheet.create({
   wrap: { width: '100%', maxWidth: 560, alignSelf: 'center' },
-  header: { backgroundColor: colors.ink, paddingHorizontal: 20, paddingBottom: 56 },
-  brand: { fontFamily: fonts.display, fontSize: 17, color: '#FFFFFF', marginBottom: 24 },
+  header: { backgroundColor: c.header, paddingHorizontal: 20, paddingBottom: 56 },
+  brand: { fontFamily: fonts.display, fontSize: 17, color: '#FFFFFF' },
+  topRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 },
+  themeBtn: { height: 40, paddingHorizontal: 16, borderRadius: 20, borderWidth: 1, borderColor: c.headerLine, justifyContent: 'center' },
+  themeText: { fontFamily: fonts.semibold, fontSize: 14, color: '#FFFFFF' },
   h1: { fontFamily: fonts.display, fontSize: 30, lineHeight: 36, color: '#FFFFFF' },
-  sub: { fontFamily: fonts.regular, fontSize: 14.5, lineHeight: 21, color: colors.headerSub, marginTop: 10 },
+  sub: { fontFamily: fonts.regular, fontSize: 14.5, lineHeight: 21, color: c.headerSub, marginTop: 10 },
   cardWrap: { paddingHorizontal: 12, marginTop: -36 },
-  card: { backgroundColor: colors.card, borderRadius: 20, borderWidth: 1, borderColor: colors.line, padding: 16 },
+  card: { backgroundColor: c.card, borderRadius: 20, borderWidth: 1, borderColor: c.line, padding: 16 },
   field: { paddingVertical: 10, paddingRight: 56, minHeight: 64 },
-  fieldLabel: { fontFamily: fonts.semibold, fontSize: 12, color: colors.muted, letterSpacing: 0.4 },
-  fieldValue: { fontFamily: fonts.displaySemi, fontSize: 20, color: colors.ink, marginTop: 2 },
-  fieldCity: { fontFamily: fonts.regular, fontSize: 13, color: colors.muted },
-  divider: { height: 1, backgroundColor: colors.line },
-  swap: { position: 'absolute', right: 4, top: '50%', marginTop: -22, width: 44, height: 44, borderRadius: 22, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
-  label: { fontFamily: fonts.semibold, fontSize: 13, color: colors.inkSoft, marginTop: 18, marginBottom: 8 },
+  fieldLabel: { fontFamily: fonts.semibold, fontSize: 12, color: c.muted, letterSpacing: 0.4 },
+  fieldValue: { fontFamily: fonts.displaySemi, fontSize: 20, color: c.ink, marginTop: 2 },
+  fieldCity: { fontFamily: fonts.regular, fontSize: 13, color: c.muted },
+  divider: { height: 1, backgroundColor: c.line },
+  swap: { position: 'absolute', right: 4, top: '50%', marginTop: -22, width: 44, height: 44, borderRadius: 22, borderWidth: 1, borderColor: c.line, backgroundColor: c.card, alignItems: 'center', justifyContent: 'center' },
+  label: { fontFamily: fonts.semibold, fontSize: 13, color: c.inkSoft, marginTop: 18, marginBottom: 8 },
   chips: { flexDirection: 'row', gap: 8 },
-  dayChip: { width: 56, paddingVertical: 8, borderRadius: 12, borderWidth: 1, borderColor: colors.line, alignItems: 'center' },
-  dayTop: { fontFamily: fonts.medium, fontSize: 11.5, color: colors.muted },
-  dayNum: { fontFamily: fonts.displaySemi, fontSize: 18, color: colors.ink },
-  timeChip: { height: 44, paddingHorizontal: 14, borderRadius: 22, borderWidth: 1, borderColor: colors.line, justifyContent: 'center' },
-  timeText: { fontFamily: fonts.medium, fontSize: 14, color: colors.ink },
-  chipOn: { backgroundColor: colors.ink, borderColor: colors.ink },
-  chipOnText: { color: '#FFFFFF' },
-  warn: { fontFamily: fonts.medium, fontSize: 13, color: colors.orange, marginTop: 16 },
-  cta: { marginTop: 22, height: 54, borderRadius: 27, backgroundColor: colors.ink, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
-  ctaText: { fontFamily: fonts.semibold, fontSize: 16, color: '#FFFFFF' },
-  foot: { fontFamily: fonts.regular, fontSize: 12, lineHeight: 18, color: colors.muted, paddingHorizontal: 20, marginTop: 18 },
+  dayChip: { width: 56, paddingVertical: 8, borderRadius: 12, borderWidth: 1, borderColor: c.line, alignItems: 'center' },
+  dayTop: { fontFamily: fonts.medium, fontSize: 11.5, color: c.muted },
+  dayNum: { fontFamily: fonts.displaySemi, fontSize: 18, color: c.ink },
+  timeChip: { height: 44, paddingHorizontal: 14, borderRadius: 22, borderWidth: 1, borderColor: c.line, justifyContent: 'center' },
+  timeText: { fontFamily: fonts.medium, fontSize: 14, color: c.ink },
+  chipOn: { backgroundColor: c.solid, borderColor: c.solid },
+  chipOnText: { color: c.onSolid },
+  warn: { fontFamily: fonts.medium, fontSize: 13, color: c.orange, marginTop: 16 },
+  cta: { marginTop: 22, height: 54, borderRadius: 27, backgroundColor: c.solid, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
+  ctaText: { fontFamily: fonts.semibold, fontSize: 16, color: c.onSolid },
+  foot: { fontFamily: fonts.regular, fontSize: 12, lineHeight: 18, color: c.muted, paddingHorizontal: 20, marginTop: 18 },
 });

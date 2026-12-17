@@ -4,7 +4,7 @@ import { useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
 import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold } from '@expo-google-fonts/inter';
 import { SpaceGrotesk_600SemiBold, SpaceGrotesk_700Bold } from '@expo-google-fonts/space-grotesk';
-import { colors } from '@/ui/theme';
+import { ThemeProvider, useTheme } from '@/ui/theme';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -20,5 +20,14 @@ export default function RootLayout() {
 
   if (!loaded && !error) return null;
 
+  return (
+    <ThemeProvider>
+      <Screens />
+    </ThemeProvider>
+  );
+}
+
+function Screens() {
+  const { colors } = useTheme();
   return <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.ground } }} />;
 }

@@ -3,7 +3,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CITIES, PLACES } from '@/engine/data';
 import type { CityId } from '@/engine/types';
 import { Icon } from './Icon';
-import { colors, fonts } from './theme';
+import { fonts, useThemed, type Colors } from './theme';
 
 export function PlacePicker({ visible, title, selectedId, onPick, onClose }: {
   visible: boolean;
@@ -12,6 +12,7 @@ export function PlacePicker({ visible, title, selectedId, onPick, onClose }: {
   onPick: (id: string) => void;
   onClose: () => void;
 }) {
+  const { colors, s } = useThemed(makeStyles);
   const insets = useSafeAreaInsets();
   const cities = Object.keys(CITIES) as CityId[];
   return (
@@ -52,14 +53,14 @@ export function PlacePicker({ visible, title, selectedId, onPick, onClose }: {
   );
 }
 
-const s = StyleSheet.create({
+const makeStyles = (c: Colors) => StyleSheet.create({
   scrim: { flex: 1, backgroundColor: 'rgba(21,23,28,0.45)', justifyContent: 'flex-end' },
-  sheet: { backgroundColor: colors.card, borderTopLeftRadius: 20, borderTopRightRadius: 20, maxHeight: '80%', width: '100%', maxWidth: 560, alignSelf: 'center' },
+  sheet: { backgroundColor: c.card, borderTopLeftRadius: 20, borderTopRightRadius: 20, maxHeight: '80%', width: '100%', maxWidth: 560, alignSelf: 'center' },
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingTop: 16, paddingBottom: 8 },
-  title: { fontFamily: fonts.display, fontSize: 19, color: colors.ink },
+  title: { fontFamily: fonts.display, fontSize: 19, color: c.ink },
   close: { height: 44, paddingHorizontal: 12, justifyContent: 'center' },
-  closeText: { fontFamily: fonts.semibold, fontSize: 15, color: colors.blue },
-  city: { fontFamily: fonts.semibold, fontSize: 12, letterSpacing: 0.8, color: colors.muted, textTransform: 'uppercase', paddingHorizontal: 20, paddingTop: 14, paddingBottom: 6 },
+  closeText: { fontFamily: fonts.semibold, fontSize: 15, color: c.blue },
+  city: { fontFamily: fonts.semibold, fontSize: 12, letterSpacing: 0.8, color: c.muted, textTransform: 'uppercase', paddingHorizontal: 20, paddingTop: 14, paddingBottom: 6 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 48, paddingHorizontal: 20 },
-  rowText: { fontFamily: fonts.medium, fontSize: 16, color: colors.ink },
+  rowText: { fontFamily: fonts.medium, fontSize: 16, color: c.ink },
 });

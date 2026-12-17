@@ -11,9 +11,10 @@ import { Icon } from '@/ui/Icon';
 import { OptionCard } from '@/ui/OptionCard';
 import { LegendSwatch } from '@/ui/SegmentBar';
 import { ampm, prettyDate } from '@/ui/format';
-import { colors, fonts } from '@/ui/theme';
+import { fonts, useThemed, type Colors } from '@/ui/theme';
 
 export default function ResultsScreen() {
+  const { colors, s } = useThemed(makeStyles);
   const insets = useSafeAreaInsets();
   const p = useLocalSearchParams<{ from: string; to: string; date: string; after: string }>();
   const after = /^\d{2}:\d{2}$/.test(p.after ?? '') ? p.after : '06:00';
@@ -109,6 +110,7 @@ export default function ResultsScreen() {
 }
 
 function Legend({ kind, label }: { kind: 'local' | 'main' | 'wait'; label: string }) {
+  const { s } = useThemed(makeStyles);
   return (
     <View style={s.legendItem}>
       <LegendSwatch kind={kind} />
@@ -117,26 +119,26 @@ function Legend({ kind, label }: { kind: 'local' | 'main' | 'wait'; label: strin
   );
 }
 
-const s = StyleSheet.create({
+const makeStyles = (c: Colors) => StyleSheet.create({
   wrap: { width: '100%', maxWidth: 560, alignSelf: 'center' },
-  header: { backgroundColor: colors.ink, paddingHorizontal: 16, paddingBottom: 22 },
+  header: { backgroundColor: c.header, paddingHorizontal: 16, paddingBottom: 22 },
   headRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  iconBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.headerBtn, alignItems: 'center', justifyContent: 'center' },
+  iconBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: c.headerBtn, alignItems: 'center', justifyContent: 'center' },
   brand: { fontFamily: fonts.display, fontSize: 17, color: '#FFFFFF' },
-  editBtn: { height: 44, paddingHorizontal: 16, borderRadius: 22, borderWidth: 1, borderColor: colors.headerLine, justifyContent: 'center' },
+  editBtn: { height: 44, paddingHorizontal: 16, borderRadius: 22, borderWidth: 1, borderColor: c.headerLine, justifyContent: 'center' },
   editText: { fontFamily: fonts.semibold, fontSize: 14, color: '#FFFFFF' },
   route: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
   routeText: { fontFamily: fonts.displaySemi, fontSize: 22, lineHeight: 27, color: '#FFFFFF' },
-  headSub: { fontFamily: fonts.regular, fontSize: 13.5, lineHeight: 19, color: colors.headerSub },
+  headSub: { fontFamily: fonts.regular, fontSize: 13.5, lineHeight: 19, color: c.headerSub },
   intro: { paddingHorizontal: 16, paddingTop: 18, paddingBottom: 6, gap: 10 },
-  h1: { fontFamily: fonts.display, fontSize: 19, color: colors.ink },
-  introText: { fontFamily: fonts.regular, fontSize: 13, lineHeight: 19, color: colors.muted },
+  h1: { fontFamily: fonts.display, fontSize: 19, color: c.ink },
+  introText: { fontFamily: fonts.regular, fontSize: 13, lineHeight: 19, color: c.muted },
   legend: { flexDirection: 'row', flexWrap: 'wrap', gap: 14 },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  legendText: { fontFamily: fonts.regular, fontSize: 12, color: colors.inkSoft },
+  legendText: { fontFamily: fonts.regular, fontSize: 12, color: c.inkSoft },
   cards: { paddingHorizontal: 12, paddingTop: 10, gap: 12 },
   empty: { padding: 20, gap: 10 },
-  emptyBtn: { alignSelf: 'flex-start', height: 44, paddingHorizontal: 18, borderRadius: 22, backgroundColor: colors.ink, justifyContent: 'center', marginTop: 6 },
-  emptyBtnText: { fontFamily: fonts.semibold, fontSize: 14, color: '#FFFFFF' },
-  foot: { fontFamily: fonts.regular, fontSize: 12, lineHeight: 18, color: colors.muted, paddingHorizontal: 20, marginTop: 18 },
+  emptyBtn: { alignSelf: 'flex-start', height: 44, paddingHorizontal: 18, borderRadius: 22, backgroundColor: c.solid, justifyContent: 'center', marginTop: 6 },
+  emptyBtnText: { fontFamily: fonts.semibold, fontSize: 14, color: c.onSolid },
+  foot: { fontFamily: fonts.regular, fontSize: 12, lineHeight: 18, color: c.muted, paddingHorizontal: 20, marginTop: 18 },
 });

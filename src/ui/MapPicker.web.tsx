@@ -6,7 +6,7 @@ import { CITIES, PLACES } from '@/engine/data';
 import { CITY_CENTERS, cityAt, pinId, placeById } from '@/engine/pins';
 import type { CityId, LatLng } from '@/engine/types';
 import { Icon } from './Icon';
-import { colors, fonts } from './theme';
+import { fonts, useThemed, type Colors } from './theme';
 
 interface Props {
   visible: boolean;
@@ -33,6 +33,7 @@ export function MapPicker(props: Props) {
 }
 
 function PickerBody({ title, selectedId, onPick, onClose }: Props) {
+  const { colors, s, dark } = useThemed(makeStyles);
   const start = placeById(selectedId);
   const startPoint = start ?? CITY_CENTERS.BLR;
   const [point, setPoint] = useState<LatLng>({ lat: startPoint.lat, lng: startPoint.lng });
@@ -121,6 +122,12 @@ function PickerBody({ title, selectedId, onPick, onClose }: Props) {
     );
   };
 
+  // OpenStreetMap has no dark tiles, so the light ones are inverted.
+  useEffect(() => {
+    const tiles = map.current?.getPane('tilePane');
+    if (tiles) tiles.style.filter = dark ? 'invert(1) hue-rotate(180deg) brightness(0.9)' : '';
+  }, [dark]);
+
   const covered = cityAt(point);
 
   return (
@@ -185,29 +192,29 @@ function PickerBody({ title, selectedId, onPick, onClose }: Props) {
   );
 }
 
-const s = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.card },
+const makeStyles = (c: Colors) => StyleSheet.create({
+  screen: { flex: 1, backgroundColor: c.card },
   panel: { width: '100%', maxWidth: 560, alignSelf: 'center', paddingHorizontal: 16, paddingVertical: 10 },
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  title: { fontFamily: fonts.display, fontSize: 19, color: colors.ink },
+  title: { fontFamily: fonts.display, fontSize: 19, color: c.ink },
   link: { height: 44, paddingHorizontal: 8, justifyContent: 'center' },
-  linkText: { fontFamily: fonts.semibold, fontSize: 15, color: colors.blue },
+  linkText: { fontFamily: fonts.semibold, fontSize: 15, color: c.blue },
   searchRow: { flexDirection: 'row', gap: 8, marginTop: 4 },
-  input: { flex: 1, minWidth: 0, height: 46, borderRadius: 12, borderWidth: 1, borderColor: colors.line, paddingHorizontal: 14, fontFamily: fonts.regular, fontSize: 15, color: colors.ink },
-  searchBtn: { height: 46, paddingHorizontal: 16, borderRadius: 12, backgroundColor: colors.ink, justifyContent: 'center' },
-  searchText: { fontFamily: fonts.semibold, fontSize: 14, color: '#FFFFFF' },
+  input: { flex: 1, minWidth: 0, height: 46, borderRadius: 12, borderWidth: 1, borderColor: c.line, paddingHorizontal: 14, fontFamily: fonts.regular, fontSize: 15, color: c.ink },
+  searchBtn: { height: 46, paddingHorizontal: 16, borderRadius: 12, backgroundColor: c.solid, justifyContent: 'center' },
+  searchText: { fontFamily: fonts.semibold, fontSize: 14, color: c.onSolid },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 },
-  chip: { height: 36, paddingHorizontal: 14, borderRadius: 18, borderWidth: 1, borderColor: colors.line, justifyContent: 'center' },
-  chipText: { fontFamily: fonts.medium, fontSize: 13, color: colors.ink },
-  note: { fontFamily: fonts.regular, fontSize: 13, color: colors.muted, marginTop: 6 },
+  chip: { height: 36, paddingHorizontal: 14, borderRadius: 18, borderWidth: 1, borderColor: c.line, justifyContent: 'center' },
+  chipText: { fontFamily: fonts.medium, fontSize: 13, color: c.ink },
+  note: { fontFamily: fonts.regular, fontSize: 13, color: c.muted, marginTop: 6 },
   result: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44, paddingVertical: 4 },
-  resultText: { flex: 1, fontFamily: fonts.regular, fontSize: 13.5, color: colors.ink },
+  resultText: { flex: 1, fontFamily: fonts.regular, fontSize: 13.5, color: c.ink },
   // zIndex 0 keeps Leaflet's own layers inside this box.
   mapWrap: { flex: 1, minHeight: 200, zIndex: 0 },
   pin: { position: 'absolute', left: '50%', top: '50%', marginLeft: -12, marginTop: -40, width: 24, height: 40, alignItems: 'center', zIndex: 1000 },
-  pinHead: { width: 24, height: 24, borderRadius: 12, backgroundColor: colors.ink, borderWidth: 7, borderColor: colors.blue },
-  pinStem: { width: 3, height: 16, backgroundColor: colors.ink },
-  picked: { fontFamily: fonts.displaySemi, fontSize: 17, color: colors.ink },
-  confirm: { marginTop: 10, height: 52, borderRadius: 26, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
-  confirmText: { fontFamily: fonts.semibold, fontSize: 16, color: '#FFFFFF' },
+  pinHead: { width: 24, height: 24, borderRadius: 12, backgroundColor: c.ink, borderWidth: 7, borderColor: c.blue },
+  pinStem: { width: 3, height: 16, backgroundColor: c.ink },
+  picked: { fontFamily: fonts.displaySemi, fontSize: 17, color: c.ink },
+  confirm: { marginTop: 10, height: 52, borderRadius: 26, backgroundColor: c.solid, alignItems: 'center', justifyContent: 'center' },
+  confirmText: { fontFamily: fonts.semibold, fontSize: 16, color: c.onSolid },
 });
