@@ -124,7 +124,7 @@ export interface PlanQuery {
   leaveAfterMin: number;
 }
 
-export type Profile = 'fast' | 'cheap' | 'ac' | 'middle' | 'luxury';
+export type Profile = 'fast' | 'cheap' | 'saver' | 'middle' | 'luxury';
 
 export interface Pick {
   profile: Profile;

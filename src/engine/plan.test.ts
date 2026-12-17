@@ -65,10 +65,10 @@ describe('plan (the four picks)', () => {
   const all = planJourneys(q);
   const plain = all.filter((j) => !j.id.includes('|cab_premium'));
   const picks = plan(q);
-  const [fast, luxury, cheap, ac, middle] = picks;
+  const [fast, luxury, cheap, saver, middle] = picks;
 
-  it('returns fast, luxury, cheap, AC train and middle, all different', () => {
-    expect(picks.map((p) => p.profile)).toEqual(['fast', 'luxury', 'cheap', 'ac', 'middle']);
+  it('returns fast, luxury, cheap, saver and middle, all different', () => {
+    expect(picks.map((p) => p.profile)).toEqual(['fast', 'luxury', 'cheap', 'saver', 'middle']);
     expect(new Set(picks.map((p) => p.journey.id)).size).toBe(5);
   });
 
@@ -84,9 +84,10 @@ describe('plan (the four picks)', () => {
     expect(middle.journey.totalCost).toBeGreaterThanOrEqual(cheap.journey.totalCost);
   });
 
-  it('AC train is priced between cheap and middle', () => {
-    expect(ac.journey.totalCost).toBeGreaterThan(cheap.journey.totalCost);
-    expect(ac.journey.totalCost).toBeLessThan(middle.journey.totalCost);
+  it('saver is a flight cheaper than middle and much quicker than cheap', () => {
+    expect(saver.journey.mode).toBe('flight');
+    expect(saver.journey.totalCost).toBeLessThan(middle.journey.totalCost);
+    expect(saver.journey.totalMin).toBeLessThan(cheap.journey.totalMin);
   });
 
   it('luxury is at least as fast, with Premier cabs at both ends', () => {
@@ -104,7 +105,7 @@ describe('plan (the four picks)', () => {
 
   it('only picks journeys no other journey beats on time, cost and arrival', () => {
     const front = paretoFront(all).map((j) => j.id);
-    for (const p of picks.filter((x) => x.profile !== 'luxury' && x.profile !== 'ac')) expect(front).toContain(p.journey.id);
+    for (const p of picks.filter((x) => x.profile !== 'luxury' && x.profile !== 'saver')) expect(front).toContain(p.journey.id);
   });
 });
 
