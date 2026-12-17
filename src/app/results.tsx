@@ -10,7 +10,7 @@ import type { Profile } from '@/engine/types';
 import { Icon } from '@/ui/Icon';
 import { OptionCard } from '@/ui/OptionCard';
 import { LegendSwatch } from '@/ui/SegmentBar';
-import { ampm, prettyDate } from '@/ui/format';
+import { ampm, isoDate, parseIso, prettyDate } from '@/ui/format';
 import { fonts, useThemed, type Colors } from '@/ui/theme';
 
 export default function ResultsScreen() {
@@ -18,7 +18,11 @@ export default function ResultsScreen() {
   const insets = useSafeAreaInsets();
   const p = useLocalSearchParams<{ from: string; to: string; date: string; after: string }>();
   const after = /^\d{2}:\d{2}$/.test(p.after ?? '') ? p.after : '06:00';
-  const date = /^\d{4}-\d{2}-\d{2}$/.test(p.date ?? '') ? p.date : null;
+  // Reject dates that roll over (31 Feb) or have already passed, e.g. from an old link.
+  const date =
+    /^\d{4}-\d{2}-\d{2}$/.test(p.date ?? '') && isoDate(parseIso(p.date)) === p.date && p.date >= isoDate(new Date())
+      ? p.date
+      : null;
   const from = placeById(p.from ?? '');
   const to = placeById(p.to ?? '');
 
@@ -27,6 +31,13 @@ export default function ResultsScreen() {
     [from, to, date, after],
   );
   const [open, setOpen] = useState<Profile | null>(null);
+
+  const problem =
+    !from || !to || !date
+      ? 'This search link is incomplete or out of date. Please search again.'
+      : from.city === to.city
+        ? 'Pick a start and destination in different cities.'
+        : 'Nothing leaves late enough for this search. Try an earlier "leave after" time or another date.';
 
   const goBack = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
@@ -92,9 +103,7 @@ export default function ResultsScreen() {
           ) : (
             <View style={s.empty}>
               <Text style={s.h1}>No options found</Text>
-              <Text style={s.introText}>
-                Nothing leaves late enough for this search. Try an earlier "leave after" time or another date.
-              </Text>
+              <Text style={s.introText}>{problem}</Text>
               <Pressable onPress={goBack} style={s.emptyBtn} accessibilityRole="button">
                 <Text style={s.emptyBtnText}>Change search</Text>
               </Pressable>

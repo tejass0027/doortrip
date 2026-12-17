@@ -105,7 +105,12 @@ function PickerBody({ title, selectedId, onPick, onClose }: Props) {
       const near = cityAt(point) === 'BOM' ? '&viewbox=72.6,19.5,73.3,18.8' : '&viewbox=77.3,13.3,77.9,12.7';
       const res = await fetch(`${GEO}/search?format=jsonv2&countrycodes=in&limit=8${near}&q=${encodeURIComponent(text)}`);
       const data: GeoResult[] = await res.json();
-      const covered = data.filter((r) => cityAt({ lat: Number(r.lat), lng: Number(r.lon) }));
+      // Nominatim can return the same address as several map objects; show it once.
+      const covered = data.filter(
+        (r, i) =>
+          cityAt({ lat: Number(r.lat), lng: Number(r.lon) }) &&
+          data.findIndex((o) => o.display_name === r.display_name) === i,
+      );
       setResults(covered);
       setNote(covered.length ? '' : 'No match in Bengaluru or Mumbai.');
     } catch {
